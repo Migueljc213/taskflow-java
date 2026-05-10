@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head th:replace="~{layout/base :: head('Dashboard')}"></head>
+<body>
+
+<div th:replace="~{layout/base :: navbar}"></div>
+
+<div class="container-fluid mt-4">
+    <div th:replace="~{layout/base :: alerts}"></div>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-speedometer2"></i> Dashboard</h2>
+        <span class="text-muted">
+            Olá, <strong sec:authentication="name">Usuário</strong>!
+        </span>
+    </div>
+
+    <!-- Cards de estatísticas -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-folder fs-1 text-primary"></i>
+                    <!-- th:text: expressão com objeto do Model -->
+                    <h2 class="mt-2" th:text="${dashboard.totalProjects()}">0</h2>
+                    <p class="text-muted mb-0">Projetos</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-list-task fs-1 text-info"></i>
+                    <h2 class="mt-2" th:text="${dashboard.totalTasks()}">0</h2>
+                    <p class="text-muted mb-0">Minhas Tarefas</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-check-circle fs-1 text-success"></i>
+                    <h2 class="mt-2" th:text="${dashboard.completedTasks()}">0</h2>
+                    <p class="text-muted mb-0">Concluídas</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-exclamation-triangle fs-1 text-danger"></i>
+                    <h2 class="mt-2" th:text="${dashboard.overdueTasks()}">0</h2>
+                    <p class="text-muted mb-0">Atrasadas</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Tarefas ativas -->
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white fw-bold">
+                    <i class="bi bi-clock"></i> Minhas Tarefas Ativas
+                </div>
+                <div class="card-body p-0">
+                    <!-- th:if + th:unless: condicional -->
+                    <div th:if="${#lists.isEmpty(dashboard.myTasks())}" class="p-4 text-center text-muted">
+                        <i class="bi bi-inbox fs-3"></i>
+                        <p class="mt-2">Nenhuma tarefa ativa</p>
+                    </div>
+                    <div class="table-responsive" th:unless="${#lists.isEmpty(dashboard.myTasks())}">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Tarefa</th>
+                                    <th>Projeto</th>
+                                    <th>Status</th>
+                                    <th>Prioridade</th>
+                                    <th>Vencimento</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- th:each: loop em lista -->
+                                <tr th:each="task : ${dashboard.myTasks()}"
+                                    th:classappend="${task.overdue()} ? 'table-danger'">
+                                    <td>
+                                        <a th:href="@{/tasks/{id}(id=${task.id()})}"
+                                           th:text="${task.taskKey() + ' - ' + task.title()}"
+                                           class="text-decoration-none fw-semibold"></a>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary"
+                                              th:text="${task.projectName()}"></span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info"
+                                              th:text="${task.statusDisplay()}"></span>
+                                    </td>
+                                    <td>
+                                        <!-- th:classappend: adiciona classe condicionalmente -->
+                                        <span class="badge"
+                                              th:classappend="'bg-' + ${task.priority().getBadgeClass()}"
+                                              th:text="${task.priorityDisplay()}"></span>
+                                    </td>
+                                    <td>
+                                        <!-- th:text com formatação de data -->
+                                        <span th:if="${task.dueDate() != null}"
+                                              th:text="${#temporals.format(task.dueDate(), 'dd/MM/yyyy')}"
+                                              th:classappend="${task.overdue()} ? 'text-danger fw-bold'"></span>
+                                        <span th:unless="${task.dueDate() != null}" class="text-muted">-</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status chart simples -->
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white fw-bold">
+                    <i class="bi bi-bar-chart"></i> Tarefas por Status
+                </div>
+                <div class="card-body">
+                    <div th:each="entry : ${dashboard.tasksByStatus()}">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span th:text="${entry.key}" class="small"></span>
+                            <span th:text="${entry.value}" class="small fw-bold"></span>
+                        </div>
+                        <div class="progress mb-3" style="height: 8px;">
+                            <div class="progress-bar"
+                                 th:style="'width: ' + (${dashboard.totalTasks()} > 0 ? (${entry.value} * 100 / ${dashboard.totalTasks()}) : 0) + '%'">
+                            </div>
+                        </div>
+                    </div>
+                    <div th:if="${dashboard.totalTasks() == 0}" class="text-center text-muted py-3">
+                        Sem dados ainda
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mt-3">
+                <div class="card-body text-center">
+                    <a th:href="@{/projects/new}" class="btn btn-primary w-100 mb-2">
+                        <i class="bi bi-plus-circle"></i> Novo Projeto
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{layout/base :: scripts}"></div>
+</body>
+</html>

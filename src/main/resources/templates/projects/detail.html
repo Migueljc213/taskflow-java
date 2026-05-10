@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head th:replace="~{layout/base :: head('Projeto')}"></head>
+<body>
+<div th:replace="~{layout/base :: navbar}"></div>
+
+<div class="container-fluid mt-4">
+    <div th:replace="~{layout/base :: alerts}"></div>
+
+    <!-- Cabeçalho do projeto -->
+    <div class="d-flex justify-content-between align-items-start mb-4">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/projects}">Projetos</a></li>
+                    <li class="breadcrumb-item active" th:text="${project.name()}"></li>
+                </ol>
+            </nav>
+            <h2>
+                <span class="badge bg-primary me-2" th:text="${project.code()}"></span>
+                <span th:text="${project.name()}"></span>
+            </h2>
+            <p class="text-muted" th:text="${project.description()}"></p>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:href="@{/tasks/new(projectId=${project.id()})}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Nova Tarefa
+            </a>
+            <a th:href="@{/projects/{id}/edit(id=${project.id()})}" class="btn btn-outline-secondary">
+                <i class="bi bi-pencil"></i> Editar
+            </a>
+            <form th:action="@{/projects/{id}/delete(id=${project.id()})}" method="post"
+                  onsubmit="return confirm('Tem certeza que deseja remover este projeto?')">
+                <button type="submit" class="btn btn-outline-danger">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Stats do projeto -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-2">
+            <div class="card border-0 bg-light text-center py-3">
+                <h4 th:text="${#lists.size(tasks)}">0</h4>
+                <small class="text-muted">Total</small>
+            </div>
+        </div>
+        <div class="col-md-2" th:each="status : ${statuses}">
+            <div class="card border-0 bg-light text-center py-3">
+                <h4 th:text="${#lists.size(tasks.?[status == __${status}__])}">0</h4>
+                <small class="text-muted" th:text="${status.getDisplayName()}"></small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lista de tarefas -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white d-flex justify-content-between">
+            <span class="fw-bold"><i class="bi bi-list-task"></i> Tarefas</span>
+            <!-- Filtros de status -->
+            <div class="d-flex gap-2">
+                <a th:href="@{/projects/{id}(id=${project.id()})}"
+                   class="btn btn-sm"
+                   th:classappend="${statusFilter == null} ? 'btn-primary' : 'btn-outline-secondary'">
+                    Todas
+                </a>
+                <a th:each="status : ${statuses}"
+                   th:href="@{/projects/{id}(id=${project.id()}, statusFilter=${status.name()})}"
+                   class="btn btn-sm btn-outline-secondary"
+                   th:classappend="${statusFilter != null and statusFilter.name() == status.name()} ? 'btn-primary active'"
+                   th:text="${status.getDisplayName()}">
+                </a>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div th:if="${#lists.isEmpty(tasks)}" class="text-center py-5">
+                <i class="bi bi-inbox fs-1 text-muted"></i>
+                <p class="mt-2 text-muted">Nenhuma tarefa neste projeto</p>
+                <a th:href="@{/tasks/new(projectId=${project.id()})}" class="btn btn-primary">
+                    Criar primeira tarefa
+                </a>
+            </div>
+            <div class="table-responsive" th:unless="${#lists.isEmpty(tasks)}">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Chave</th>
+                            <th>Título</th>
+                            <th>Status</th>
+                            <th>Prioridade</th>
+                            <th>Responsável</th>
+                            <th>Vencimento</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="task : ${tasks}"
+                            th:classappend="${task.overdue()} ? 'table-warning'">
+                            <td>
+                                <a th:href="@{/tasks/{id}(id=${task.id()})}"
+                                   th:text="${task.taskKey()}"
+                                   class="text-decoration-none badge bg-secondary"></a>
+                            </td>
+                            <td>
+                                <a th:href="@{/tasks/{id}(id=${task.id()})}"
+                                   th:text="${task.title()}"
+                                   class="text-decoration-none"></a>
+                            </td>
+                            <td>
+                                <span class="badge bg-info" th:text="${task.statusDisplay()}"></span>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="'bg-' + ${task.priority().getBadgeClass()}"
+                                      th:text="${task.priorityDisplay()}"></span>
+                            </td>
+                            <td th:text="${task.assignee() != null ? task.assignee().fullName() : '-'}"></td>
+                            <td>
+                                <span th:if="${task.dueDate() != null}"
+                                      th:text="${#temporals.format(task.dueDate(), 'dd/MM/yy')}"
+                                      th:class="${task.overdue()} ? 'text-danger fw-bold' : ''"></span>
+                                <span th:unless="${task.dueDate() != null}" class="text-muted">-</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{layout/base :: scripts}"></div>
+</body>
+</html>

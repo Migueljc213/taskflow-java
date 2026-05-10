@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Nova Tarefa')}"></head>
+<body>
+<div th:replace="~{layout/base :: navbar}"></div>
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/projects}">Projetos</a></li>
+                    <li class="breadcrumb-item">
+                        <a th:href="@{/projects/{id}(id=${project.id()})}" th:text="${project.code()}"></a>
+                    </li>
+                    <li class="breadcrumb-item active">Nova Tarefa</li>
+                </ol>
+            </nav>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-plus-circle"></i> Nova Tarefa</h5>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/tasks/new}" th:object="${task}" method="post">
+                        <!-- Campo oculto para o projectId -->
+                        <input type="hidden" th:field="*{projectId}">
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Título *</label>
+                            <input type="text" th:field="*{title}"
+                                   class="form-control" th:classappend="${#fields.hasErrors('title')} ? 'is-invalid'"
+                                   placeholder="Descreva o que precisa ser feito">
+                            <div th:errors="*{title}" class="invalid-feedback"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Descrição</label>
+                            <textarea th:field="*{description}"
+                                      class="form-control" rows="4"
+                                      placeholder="Detalhes adicionais..."></textarea>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Prioridade</label>
+                                <!-- th:each em select: gera options dinamicamente -->
+                                <select th:field="*{priority}" class="form-select">
+                                    <option th:each="p : ${priorities}"
+                                            th:value="${p.name()}"
+                                            th:text="${p.getDisplayName()}"
+                                            th:selected="${p.name() == 'MEDIUM'}">
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Story Points</label>
+                                <input type="number" th:field="*{storyPoints}"
+                                       class="form-control" min="1" max="100" placeholder="Ex: 3">
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Data de Vencimento</label>
+                                <input type="date" th:field="*{dueDate}"
+                                       class="form-control"
+                                       th:classappend="${#fields.hasErrors('dueDate')} ? 'is-invalid'">
+                                <div th:errors="*{dueDate}" class="invalid-feedback"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Responsável</label>
+                                <select th:field="*{assigneeId}" class="form-select">
+                                    <option value="">-- Nenhum --</option>
+                                    <option th:each="u : ${users}"
+                                            th:value="${u.id}"
+                                            th:text="${u.fullName}">
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> Criar Tarefa
+                            </button>
+                            <a th:href="@{/projects/{id}(id=${project.id()})}" class="btn btn-outline-secondary">
+                                Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{layout/base :: scripts}"></div>
+</body>
+</html>

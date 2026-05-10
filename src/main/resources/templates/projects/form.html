@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Projeto')}"></head>
+<body>
+<div th:replace="~{layout/base :: navbar}"></div>
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-folder-plus"></i>
+                        <span th:text="${projectId != null} ? 'Editar Projeto' : 'Novo Projeto'"></span>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- th:action com expressão condicional -->
+                    <form th:action="${projectId != null} ? @{/projects/{id}/edit(id=${projectId})} : @{/projects/new}"
+                          th:object="${project}" method="post">
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Nome do Projeto *</label>
+                            <input type="text" th:field="*{name}"
+                                   class="form-control"
+                                   th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'"
+                                   placeholder="Ex: Sistema de Vendas">
+                            <div th:errors="*{name}" class="invalid-feedback"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Código *</label>
+                            <input type="text" th:field="*{code}"
+                                   class="form-control text-uppercase"
+                                   th:classappend="${#fields.hasErrors('code')} ? 'is-invalid'"
+                                   placeholder="Ex: VENDA"
+                                   th:readonly="${projectId != null}">
+                            <div th:errors="*{code}" class="invalid-feedback"></div>
+                            <div class="form-text">2-10 letras maiúsculas. Não pode ser alterado depois.</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Descrição</label>
+                            <textarea th:field="*{description}"
+                                      class="form-control"
+                                      th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"
+                                      rows="3" placeholder="Descreva o projeto..."></textarea>
+                            <div th:errors="*{description}" class="invalid-feedback"></div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> Salvar
+                            </button>
+                            <a th:href="@{/projects}" class="btn btn-outline-secondary">Cancelar</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{layout/base :: scripts}"></div>
+</body>
+</html>

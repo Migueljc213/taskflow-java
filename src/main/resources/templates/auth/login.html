@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head('Login')}"></head>
+<body class="bg-light">
+
+<div class="container d-flex justify-content-center align-items-center min-vh-100">
+    <div class="card shadow-sm" style="width: 400px;">
+        <div class="card-body p-4">
+            <div class="text-center mb-4">
+                <i class="bi bi-kanban fs-1 text-primary"></i>
+                <h4 class="mt-2 fw-bold">TaskFlow</h4>
+                <p class="text-muted">Faça login para continuar</p>
+            </div>
+
+            <!-- th:if: renderização condicional -->
+            <div th:if="${param.error}" class="alert alert-danger">
+                <i class="bi bi-exclamation-triangle"></i> Usuário ou senha inválidos.
+            </div>
+            <div th:if="${param.logout}" class="alert alert-info">
+                <i class="bi bi-info-circle"></i> Você saiu com sucesso.
+            </div>
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+            <!-- th:action: URL resolvida pelo Thymeleaf (com context path) -->
+            <form th:action="@{/login}" method="post">
+                <div class="mb-3">
+                    <label for="username" class="form-label">Username</label>
+                    <input type="text" id="username" name="username"
+                           class="form-control" placeholder="seu_username" required autofocus>
+                </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label">Senha</label>
+                    <input type="password" id="password" name="password"
+                           class="form-control" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-box-arrow-in-right"></i> Entrar
+                </button>
+            </form>
+
+            <hr>
+            <p class="text-center text-muted mb-0">
+                Não tem conta?
+                <a th:href="@{/register}">Cadastre-se</a>
+            </p>
+            <p class="text-center text-muted small mt-2">
+                Admin padrão: <code>admin / Admin@123</code>
+            </p>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{layout/base :: scripts}"></div>
+</body>
+</html>

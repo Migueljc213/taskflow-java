@@ -1,0 +1,60 @@
+/* TaskFlow - Estilos globais */
+
+body {
+    background-color: #f8f9fa;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+.navbar-brand {
+    font-size: 1.3rem;
+}
+
+.card {
+    border-radius: 12px;
+}
+
+.card-header {
+    border-radius: 12px 12px 0 0 !important;
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+}
+
+.badge {
+    font-weight: 500;
+    font-size: 0.8rem;
+}
+
+.progress {
+    border-radius: 10px;
+}
+
+.table th {
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #6c757d;
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+.btn {
+    border-radius: 8px;
+}
+
+.form-control, .form-select {
+    border-radius: 8px;
+}
+
+/* Indicador de tarefa atrasada */
+tr.table-danger, tr.table-warning {
+    border-left: 4px solid;
+}
+
+tr.table-danger { border-left-color: #dc3545; }
+tr.table-warning { border-left-color: #ffc107; }
+
+.shadow-sm {
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06) !important;
+}
